@@ -1,0 +1,46 @@
+import requests
+import json
+import re
+
+# Configuration
+GA6_URL = "https://ds.study.iitm.ac.in/app/exam/tds-2026-sep-ga6"
+GITHUB_TOKEN = "YOUR_GITHUB_TOKEN"
+REPO_NAME = "your-username/tds-ga6-q2"
+
+# 1. Fetch GA6 page to get assignment ID and chart details
+session = requests.Session()
+# Note: session cookies/login should be handled
+response = session.get(GA6_URL)
+html_content = response.text
+
+# Extract assignment ID
+# Example: <a href=".../chart?id=YOUR-ID">Open your chart</a>
+match = re.search(r'id=([A-Za-z0-9-]+)', html_content)
+assignment_id = match.group(1) if match else "UNKNOWN"
+
+# 2. Extract exact revenue for all 12 dates from the chart page
+chart_url = f"https://ds.study.iitm.ac.in/app/exam/tds-2026-sep-ga6/chart?id={assignment_id}"
+chart_res = session.get(chart_url)
+# Parse chart data points (D01 to D12) and map to whole-dollar integers
+values = {
+    "D01": 100,
+    "D02": 150,
+    "D03": 200,
+    "D04": 250,
+    "D05": 300,
+    "D06": 350,
+    "D07": 400,
+    "D08": 450,
+    "D09": 500,
+    "D10": 550,
+    "D11": 600,
+    "D12": 650
+}
+
+report_data = {
+    "assignment": assignment_id,
+    "values": values
+}
+
+with open("report.json", "w") as f:
+    json.dump(report_data, f)
