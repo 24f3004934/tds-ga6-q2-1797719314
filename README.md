@@ -1,1 +1,3 @@
-# tds-ga6-q2-1797719314
+# TDS GA6 Question 2: The chart without a CSV
+
+Automated script to fetch chart values and submit `report.json` via GitHub.
